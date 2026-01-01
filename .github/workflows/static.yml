@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوازم یدکی موتور | فروش حضوری و آنلاین</title>
+  <style>
+    body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:#f2f2f2;color:#333}
+    header{background:#ef394e;color:#fff;padding:15px 20px;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:22px}
+    #search{padding:8px 12px;border-radius:8px;border:none;width:250px}
+    .container{max-width:1300px;margin:25px auto;padding:0 15px}
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+    .product{background:#fff;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);padding:12px;display:flex;flex-direction:column}
+    .product img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+    .product h3{font-size:16px;margin:10px 0 6px}
+    .price{color:#ef394e;font-weight:bold;margin-bottom:8px}
+    .product button{border:none;border-radius:8px;padding:9px;font-size:14px;cursor:pointer;margin-bottom:6px}
+    .add{background:#0fabc6;color:#fff}
+    .detail{background:#555;color:#fff}
+    .order{background:#25d366;color:#fff}
+    #cartBtn{position:fixed;bottom:20px;left:20px;background:#111;color:#fff;padding:12px 16px;border-radius:50px;cursor:pointer;z-index:1000}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:2000}
+    .modal-content{background:#fff;max-width:500px;margin:80px auto;padding:20px;border-radius:12px}
+    .close{cursor:pointer;color:red;float:left}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>لوازم یدکی موتور</h1>
+  <input id="search" placeholder="جستجوی محصول..." onkeyup="searchProduct()" />
+</header>
+
+<div style="background:#fff;padding:15px;margin:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)">
+  <strong>📍 آدرس مغازه:</strong>
+  <p>شهرستان ابهر، سمت مصلی، خیابان خبرنگار، رو به روی رستوران پرچین</p>
+  <strong>📞 سفارش:</strong>
+  <p>09106916576</p>
+</div>
+
+<div class="container">
+  <div class="products">
+
+    <div class="product" data-name="کلاه کاسکت">
+      <img src="https://images.unsplash.com/photo-1609630875171-b1321377ee65" />
+      <h3>کلاه کاسکت</h3>
+      <div class="price">1,200,000 تومان</div>
+      <button class="detail" onclick="showDetail('کلاه کاسکت','کلاه ایمنی استاندارد',1200000)">توضیحات</button>
+      <button class="add" onclick="addToCart('کلاه کاسکت',1200000)">افزودن</button>
+    </div>
+
+    <div class="product" data-name="دستکش موتور">
+      <img src="https://images.unsplash.com/photo-1621961458348-f013d219b8a7" />
+      <h3>دستکش موتور</h3>
+      <div class="price">350,000 تومان</div>
+      <button class="detail" onclick="showDetail('دستکش موتور','مناسب چهار فصل',350000)">توضیحات</button>
+      <button class="add" onclick="addToCart('دستکش موتور',350000)">افزودن</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="cartBtn" onclick="openCart()">🛒 سبد خرید (0)</div>
+
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeCart()">✖</span>
+    <h2>سبد خرید</h2>
+    <div id="cartItems"></div>
+    <strong id="total"></strong><br><br>
+    <button class="order" onclick="openAddress()">ادامه</button>
+  </div>
+</div>
+
+<div class="modal" id="addressModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeAddress()">✖</span>
+    <input id="phone" placeholder="شماره تماس" />
+    <select id="shipping"><option>پیک</option><option>پست</option></select>
+    <textarea id="address" placeholder="آدرس"></textarea><br>
+    <button class="order" onclick="sendCart()">ارسال واتساپ</button>
+  </div>
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const cartBtn = document.getElementById('cartBtn');
+  const cartModal = document.getElementById('cartModal');
+  const addressModal = document.getElementById('addressModal');
+
+  function updateCartBtn(){ cartBtn.innerText = `🛒 سبد خرید (${cart.length})`; }
+  updateCartBtn();
+
+  function addToCart(name, price){ cart.push({name,price}); localStorage.setItem('cart',JSON.stringify(cart)); updateCartBtn(); }
+
+  function openCart(){
+    let sum=0, html='';
+    cart.forEach((i,n)=>{html+=`${n+1}- ${i.name} - ${i.price} تومان<br>`; sum+=i.price});
+    document.getElementById('cartItems').innerHTML = html || 'خالی';
+    document.getElementById('total').innerText = 'جمع کل: '+sum+' تومان';
+    cartModal.style.display='block';
+  }
+
+  function closeCart(){cartModal.style.display='none'}
+  function openAddress(){cartModal.style.display='none';addressModal.style.display='block'}
+  function closeAddress(){addressModal.style.display='none'}
+
+  function sendCart(){
+    const phoneVal = document.getElementById('phone').value.trim();
+    const addrVal = document.getElementById('address').value.trim();
+    const shipVal = document.getElementById('shipping').value;
+
+    if(!phoneVal || !addrVal){
+      alert('شماره تماس و آدرس را وارد کنید');
+      return;
+    }
+
+    let sum = 0;
+    let itemsText = cart.map((i,n)=>{
+      sum += i.price;
+      return `${n+1}- ${i.name} - ${i.price} تومان`;
+    }).join('
+');
+
+    const text = `سفارش جدید از سایت لوازم یدکی موتور
+
+${itemsText}
+
+جمع کل: ${sum} تومان
+
+روش ارسال: ${shipVal}
+شماره تماس مشتری: ${phoneVal}
+
+آدرس مشتری:
+${addrVal}
+
+آدرس مغازه:
+شهرستان ابهر، سمت مصلی، خیابان خبرنگار، رو به روی رستوران پرچین`;
+
+    const url = 'https://wa.me/989106916576?text=' + encodeURIComponent(text);
+    window.location.href = url;
+
+    localStorage.removeItem('cart');
+    cart = [];
+    updateCartBtn();
+  }
+
+  function showDetail(n,d,p){ alert(n+'\n'+d+'\nقیمت: '+p); }
+  function searchProduct(){ const v=search.value; document.querySelectorAll('.product').forEach(p=>p.style.display=p.dataset.name.includes(v)?'block':'none'); }
+</script>
+
+</body>
+</html>
+
